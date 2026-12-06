@@ -1,3 +1,4 @@
+
 package com.a.labs.ui.settings
 
 import android.content.Intent
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,7 +43,7 @@ fun SettingsScreen(navController: NavHostController) {
 
     var activeBottomSheet by remember { mutableStateOf<String?>(null) }
     var tempInput by remember { mutableStateOf("") }
-    
+
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var engineExpanded by remember { mutableStateOf(false) }
@@ -75,7 +77,7 @@ fun SettingsScreen(navController: NavHostController) {
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
-                
+
                 OutlinedTextField(
                     value = tempInput,
                     onValueChange = { tempInput = it },
@@ -89,23 +91,41 @@ fun SettingsScreen(navController: NavHostController) {
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = { 
-                        scope.launch { sheetState.hide() }.invokeOnCompletion { activeBottomSheet = null }
+                    TextButton(onClick = {
+                        scope.launch { sheetState.hide() }
+                            .invokeOnCompletion { activeBottomSheet = null }
                     }) {
-                         Text("إلغاء")
+                        Text("إلغاء")
                     }
+
                     Spacer(modifier = Modifier.width(8.dp))
+
                     Button(onClick = {
                         scope.launch {
                             when (activeBottomSheet) {
-                                "GEMINI" -> settingsManager.saveSetting(SettingsManager.GEMINI_KEY, tempInput)
-                                "ELEVEN_KEY" -> settingsManager.saveSetting(SettingsManager.ELEVEN_KEY, tempInput)
-                                "ELEVEN_VOICE" -> settingsManager.saveSetting(SettingsManager.ELEVEN_VOICE_ID, tempInput)
+                                "GEMINI" -> settingsManager.saveSetting(
+                                    SettingsManager.GEMINI_KEY,
+                                    tempInput
+                                )
+
+                                "ELEVEN_KEY" -> settingsManager.saveSetting(
+                                    SettingsManager.ELEVEN_KEY,
+                                    tempInput
+                                )
+
+                                "ELEVEN_VOICE" -> settingsManager.saveSetting(
+                                    SettingsManager.ELEVEN_VOICE_ID,
+                                    tempInput
+                                )
                             }
                             sheetState.hide()
                         }.invokeOnCompletion {
                             activeBottomSheet = null
-                            Toast.makeText(context, "تم الحفظ بنجاح", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                "تم الحفظ بنجاح",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     }) {
                         Text("حفظ")
@@ -118,7 +138,9 @@ fun SettingsScreen(navController: NavHostController) {
     Scaffold(
         topBar = {
             LargeTopAppBar(
-                title = { Text("الإعدادات", fontWeight = FontWeight.Black) },
+                title = {
+                    Text("الإعدادات", fontWeight = FontWeight.Black)
+                },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
@@ -135,23 +157,39 @@ fun SettingsScreen(navController: NavHostController) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Text("مفاتيح الوصول (API Keys)", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    "مفاتيح الوصول (API Keys)",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column {
                         ListItem(
                             headlineContent = { Text("Gemini API") },
-                            supportingContent = { Text(if (geminiKey.isNotBlank()) "تمت الإضافة" else "لم يتم التكوين") },
-                            leadingContent = { Icon(Icons.Default.Key, null) },
+                            supportingContent = {
+                                Text(if (geminiKey.isNotBlank()) "تمت الإضافة" else "لم يتم التكوين")
+                            },
+                            leadingContent = {
+                                Icon(Icons.Default.Key, null)
+                            },
                             modifier = Modifier.clickable {
                                 tempInput = geminiKey
                                 activeBottomSheet = "GEMINI"
                             }
                         )
+
                         HorizontalDivider()
+
                         ListItem(
                             headlineContent = { Text("ElevenLabs API") },
-                            supportingContent = { Text(if (elevenKey.isNotBlank()) "تمت الإضافة" else "لم يتم التكوين") },
-                            leadingContent = { Icon(Icons.Default.VpnKey, null) },
+                            supportingContent = {
+                                Text(if (elevenKey.isNotBlank()) "تمت الإضافة" else "لم يتم التكوين")
+                            },
+                            leadingContent = {
+                                Icon(Icons.Default.VpnKey, null)
+                            },
                             modifier = Modifier.clickable {
                                 tempInput = elevenKey
                                 activeBottomSheet = "ELEVEN_KEY"
@@ -162,47 +200,94 @@ fun SettingsScreen(navController: NavHostController) {
             }
 
             item {
-                Text("الذكاء والمحركات", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    "الذكاء والمحركات",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        ExposedDropdownMenuBox(expanded = modelExpanded, onExpandedChange = { modelExpanded = !modelExpanded }) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        ExposedDropdownMenuBox(
+                            expanded = modelExpanded,
+                            onExpandedChange = { modelExpanded = !modelExpanded }
+                        ) {
                             OutlinedTextField(
                                 value = selectedModel,
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("نموذج الرؤية (OCR)") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(modelExpanded) },
-                                 modifier = Modifier
-                                    .menuAnchor()
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(modelExpanded)
+                                },
+                                modifier = Modifier
+                                    .menuAnchor(
+                                        type = ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                                    )
                                     .fillMaxWidth()
                             )
-                            ExposedDropdownMenu(expanded = modelExpanded, onDismissRequest = { modelExpanded = false }) {
+
+                            ExposedDropdownMenu(
+                                expanded = modelExpanded,
+                                onDismissRequest = { modelExpanded = false }
+                            ) {
                                 GeminiModels.availableModels.forEach { model ->
-                                    DropdownMenuItem(text = { Text(model) }, onClick = {
-                                        scope.launch { settingsManager.saveSetting(SettingsManager.GEMINI_MODEL_KEY, model) }
-                                        modelExpanded = false
-                                    })
+                                    DropdownMenuItem(
+                                        text = { Text(model) },
+                                        onClick = {
+                                            scope.launch {
+                                                settingsManager.saveSetting(
+                                                    SettingsManager.GEMINI_MODEL_KEY,
+                                                    model
+                                                )
+                                            }
+                                            modelExpanded = false
+                                        }
+                                    )
                                 }
-                             }
+                            }
                         }
 
-                        ExposedDropdownMenuBox(expanded = engineExpanded, onExpandedChange = { engineExpanded = !engineExpanded }) {
+                        ExposedDropdownMenuBox(
+                            expanded = engineExpanded,
+                            onExpandedChange = { engineExpanded = !engineExpanded }
+                        ) {
                             OutlinedTextField(
                                 value = selectedEngine,
                                 onValueChange = {},
                                 readOnly = true,
                                 label = { Text("محرك النطق (TTS)") },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(engineExpanded) },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(engineExpanded)
+                                },
                                 modifier = Modifier
-                                    .menuAnchor()
+                                    .menuAnchor(
+                                        type = ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                                    )
                                     .fillMaxWidth()
                             )
-                            ExposedDropdownMenu(expanded = engineExpanded, onDismissRequest = { engineExpanded = false }) {
+
+                            ExposedDropdownMenu(
+                                expanded = engineExpanded,
+                                onDismissRequest = { engineExpanded = false }
+                            ) {
                                 engines.forEach { engine ->
-                                    DropdownMenuItem(text = { Text(engine) }, onClick = {
-                                        scope.launch { settingsManager.saveSetting(SettingsManager.TTS_ENGINE, engine) }
-                                        engineExpanded = false
-                                    })
+                                    DropdownMenuItem(
+                                        text = { Text(engine) },
+                                        onClick = {
+                                            scope.launch {
+                                                settingsManager.saveSetting(
+                                                    SettingsManager.TTS_ENGINE,
+                                                    engine
+                                                )
+                                            }
+                                            engineExpanded = false
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -219,7 +304,7 @@ fun SettingsScreen(navController: NavHostController) {
                                         tempInput = elevenVoiceId
                                         activeBottomSheet = "ELEVEN_VOICE"
                                     },
-                                enabled = false, 
+                                enabled = false,
                                 colors = OutlinedTextFieldDefaults.colors(
                                     disabledTextColor = MaterialTheme.colorScheme.onSurface,
                                     disabledBorderColor = MaterialTheme.colorScheme.outline,
@@ -232,15 +317,34 @@ fun SettingsScreen(navController: NavHostController) {
             }
 
             item {
-                Text("أداء المعالجة", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    "أداء المعالجة",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("حجم الدفعة: $chunkSize صفحات", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            "حجم الدفعة: $chunkSize صفحات",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+
                         Spacer(Modifier.height(8.dp))
+
                         Slider(
                             value = chunkSize.toFloat(),
-                            onValueChange = { scope.launch { settingsManager.saveSetting(SettingsManager.CHUNK_SIZE_KEY, it.toInt()) } },
-                             valueRange = 5f..40f,
+                            onValueChange = {
+                                scope.launch {
+                                    settingsManager.saveSetting(
+                                        SettingsManager.CHUNK_SIZE_KEY,
+                                        it.toInt()
+                                    )
+                                }
+                            },
+                            valueRange = 5f..40f,
                             steps = 6
                         )
                     }
@@ -249,28 +353,73 @@ fun SettingsScreen(navController: NavHostController) {
 
             if (devModeUnlocked) {
                 item {
-                    Text("وضع المطور", fontSize = 12.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 8.dp))
-                    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Text(
+                        "وضع المطور",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
                         Column {
                             ListItem(
-                                headlineContent = { Text("تسجيل الأحداث (Logging)", color = MaterialTheme.colorScheme.onErrorContainer) },
-                                supportingContent = { Text("يساعد في تتبع الأخطاء. إيقافه يوفر الموارد.", color = MaterialTheme.colorScheme.onErrorContainer) },
+                                headlineContent = {
+                                    Text(
+                                        "تسجيل الأحداث (Logging)",
+                                        color = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                },
+                                supportingContent = {
+                                    Text(
+                                        "يساعد في تتبع الأخطاء. إيقافه يوفر الموارد.",
+                                        color = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                },
                                 trailingContent = {
                                     Switch(
                                         checked = loggingEnabled,
                                         onCheckedChange = { isChecked ->
-                                            scope.launch { settingsManager.saveSetting(SettingsManager.LOGGING_ENABLED, isChecked) }
+                                            scope.launch {
+                                                settingsManager.saveSetting(
+                                                    SettingsManager.LOGGING_ENABLED,
+                                                    isChecked
+                                                )
+                                            }
                                         }
                                     )
                                 },
-                                colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+                                colors = ListItemDefaults.colors(
+                                    containerColor = androidx.compose.ui.graphics.Color.Transparent
+                                )
                             )
+
                             HorizontalDivider()
+
                             ListItem(
-                                headlineContent = { Text("عرض سجلات النظام", color = MaterialTheme.colorScheme.onErrorContainer) },
-                                leadingContent = { Icon(Icons.Default.BugReport, null, tint = MaterialTheme.colorScheme.onErrorContainer) },
-                                modifier = Modifier.clickable { navController.navigate("logs") },
-                                 colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent)
+                                headlineContent = {
+                                    Text(
+                                        "عرض سجلات النظام",
+                                        color = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                },
+                                leadingContent = {
+                                    Icon(
+                                        Icons.Default.BugReport,
+                                        null,
+                                        tint = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+                                },
+                                modifier = Modifier.clickable {
+                                    navController.navigate("logs")
+                                },
+                                colors = ListItemDefaults.colors(
+                                    containerColor = androidx.compose.ui.graphics.Color.Transparent
+                                )
                             )
                         }
                     }
@@ -278,28 +427,55 @@ fun SettingsScreen(navController: NavHostController) {
             }
 
             item {
-                Text("حول التطبيق", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
+                Text(
+                    "حول التطبيق",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column {
                         ListItem(
-                            headlineContent = { Text("تواصل معنا عبر واتساب") },
-                            leadingContent = { Icon(Icons.AutoMirrored.Filled.Chat, null) },
+                            headlineContent = {
+                                Text("تواصل معنا عبر واتساب")
+                            },
+                            leadingContent = {
+                                Icon(Icons.AutoMirrored.Filled.Chat, null)
+                            },
                             modifier = Modifier.clickable {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/963946709091"))
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://wa.me/963946709091")
+                                )
                                 context.startActivity(intent)
                             }
                         )
+
                         HorizontalDivider()
+
                         ListItem(
                             headlineContent = { Text("الإصدار") },
                             supportingContent = { Text(versionName) },
-                            leadingContent = { Icon(Icons.Default.Info, null) },
+                            leadingContent = {
+                                Icon(Icons.Default.Info, null)
+                            },
                             modifier = Modifier.clickable {
                                 if (!devModeUnlocked) {
                                     versionTaps++
                                     if (versionTaps >= 5) {
-                                        scope.launch { settingsManager.saveSetting(SettingsManager.DEV_MODE_UNLOCKED, true) }
-                                        Toast.makeText(context, "تم تفعيل وضع المطور", Toast.LENGTH_LONG).show()
+                                        scope.launch {
+                                            settingsManager.saveSetting(
+                                                SettingsManager.DEV_MODE_UNLOCKED,
+                                                true
+                                            )
+                                        }
+
+                                        Toast.makeText(
+                                            context,
+                                            "تم تفعيل وضع المطور",
+                                            Toast.LENGTH_LONG
+                                        ).show()
                                     }
                                 }
                             }
@@ -308,5 +484,5 @@ fun SettingsScreen(navController: NavHostController) {
                 }
             }
         }
-      }
+    }
 }
