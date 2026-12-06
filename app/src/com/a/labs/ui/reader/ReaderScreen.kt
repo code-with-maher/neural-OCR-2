@@ -1,10 +1,12 @@
+
 package com.a.labs.ui.reader
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -41,7 +43,14 @@ fun ReaderScreen(
     val audioError by viewModel.audioController.errorMessage.collectAsState()
 
     var activeBottomSheet by remember { mutableStateOf<String?>(null) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(
+            SheetValue.Hidden,
+            SheetValue.Expanded
+        )
+    )
 
     LaunchedEffect(bookId) {
         viewModel.loadBook(bookId)
@@ -74,7 +83,9 @@ fun ReaderScreen(
             activeBottomSheet = null
             viewModel.deleteCurrentBook { navController.popBackStack() }
         },
-        onClearAudioError = { viewModel.audioController.clearError() },
+        onClearAudioError = {
+            viewModel.audioController.clearError()
+        },
         onRestartBook = {
             activeBottomSheet = null
             book?.let { viewModel.loadPage(it.id, 1) }
@@ -94,10 +105,18 @@ fun ReaderScreen(
             ReaderTopBar(
                 book = book,
                 pageData = pageData,
-                onBackClick = { navController.popBackStack() },
-                onNavigateSettings = { navController.navigate("settings") },
-                onExportAudio = { viewModel.exportCurrentAudio() },
-                onDeleteBookClick = { activeBottomSheet = "DELETE_CONFIRM" }
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onNavigateSettings = {
+                    navController.navigate("settings")
+                },
+                onExportAudio = {
+                    viewModel.exportCurrentAudio()
+                },
+                onDeleteBookClick = {
+                    activeBottomSheet = "DELETE_CONFIRM"
+                }
             )
         },
         bottomBar = {
@@ -105,10 +124,20 @@ fun ReaderScreen(
                 audioState = audioState,
                 currentPageNumber = currentPageNumber,
                 totalPages = book?.totalPages,
-                onPrevPage = { viewModel.prevPage() },
-                onNextPage = { viewModel.nextPage { activeBottomSheet = "BOOK_ENDED" } },
-                onSeekBackward = { viewModel.audioController.seekBackward() },
-                onSeekForward = { viewModel.audioController.seekForward() },
+                onPrevPage = {
+                    viewModel.prevPage()
+                },
+                onNextPage = {
+                    viewModel.nextPage {
+                        activeBottomSheet = "BOOK_ENDED"
+                    }
+                },
+                onSeekBackward = {
+                    viewModel.audioController.seekBackward()
+                },
+                onSeekForward = {
+                    viewModel.audioController.seekForward()
+                },
                 onPlayButtonClick = {
                     if (audioState == AudioState.PROCESSING) {
                         activeBottomSheet = "PROCESSING_ALERT"
@@ -125,7 +154,9 @@ fun ReaderScreen(
             isProcessing = isProcessing,
             isFailed = isFailed,
             highlightedIndex = highlightedIndex,
-            onNavigateBack = { navController.popBackStack() }
+            onNavigateBack = {
+                navController.popBackStack()
+            }
         )
     }
 }
