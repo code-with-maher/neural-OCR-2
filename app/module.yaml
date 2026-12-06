@@ -1,11 +1,11 @@
 product: android/app
 
 dependencies:
-  # Compose Multiplatform built-in catalog
+  # Compose: managed by Kotlin Toolchain
   - $compose.ui
   - $compose.material3
 
-  # Compose dependencies not covered by the built-in catalog
+  # Compose Android extensions
   - $libs.androidx.compose.material.icons.extended
   - $libs.androidx.compose.ui.tooling.preview
 
@@ -22,7 +22,7 @@ dependencies:
   - $libs.androidx.room.runtime
   - $libs.androidx.room.ktx
 
-  # Networking, documents and media
+  # Networking, PDF and Media
   - $libs.okhttp
   - $libs.pdfbox.android
   - $libs.androidx.media3.exoplayer
@@ -63,7 +63,3 @@ settings:
     versionName: "1.0.0-beta-15-04-2026"
 
     parcelize: enabled
-
-    signing:
-      enabled: true
-      propertiesFile: ./keystore.properties
